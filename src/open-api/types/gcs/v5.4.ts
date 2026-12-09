@@ -32,14 +32,14 @@ export interface paths {
          *     <dt>last_access <= YYYY-MM-DD</dt>
          *     <dt>last_access = YYYY-MM-DD</dt>
          *     <dt>last_access >= YYYY-MM-DD</dt>
-         *     <dt>last_access < YYYY-MM-DD</dt>
+         *     <dt>last_access > YYYY-MM-DD</dt>
          *         <dd>Only collections accessed before or after the given date</dd>
          *     <dt>created_at < YYYY-MM-DD</dt>
          *     <dt>created_at <= YYYY-MM-DD</dt>
          *     <dt>created_at <= YYYY-MM-DD</dt>
          *     <dt>created_at = YYYY-MM-DD</dt>
          *     <dt>created_at >= YYYY-MM-DD</dt>
-         *     <dt>created_at < YYYY-MM-DD</dt>
+         *     <dt>created_at > YYYY-MM-DD</dt>
          *         <dd>Only collections created before or after the given date</dd>
          *     </dl>
          *
@@ -133,7 +133,7 @@ export interface paths {
          *     sharing_policies are also deleted.
          *
          *     If a mapped collection is deleted, then all guest collections and roles
-         *     associated them are also deleted.
+         *     associated with them are also deleted.
          */
         delete: operations["deleteCollection"];
         options?: never;
@@ -998,8 +998,11 @@ export interface paths {
          * Delete a user credential
          * @description Delete a user credential.
          *
-         *     The caller must have the identity_id of the user credential in its identity
-         *     set.
+         *     The caller must either
+         *
+         *     1. have the identity_id of the user credential in its identity set
+         *     2. have the endpoint owner or administrator role and the credential is associated with a
+         *     storage gateway that has the `admin_managed_credentials` property set to true.
          */
         delete: operations["deleteUserCredential"];
         options?: never;
@@ -1367,9 +1370,11 @@ export interface components {
          *     literal character, bracket expression, `?` (single-character
          *     wildcard), `*` (wildcard).
          *
-         *     If multiple path restrictions apply, all matches are applied
-         *     from longest to shortest, with the following rules for
-         *     overriding values:
+         *     If more than one path restriction matches a path, the longest
+         *     matching restriction alone decides the access, whatever any
+         *     shorter restriction says. For example, `{"read_write": ["/data"],
+         *     "read": ["/data/reference"]}` makes `/data/reference` and everything
+         *     under it read-only.
          *
          *     ### Path Restriction Override Precedence
          *     ++++
@@ -1386,7 +1391,7 @@ export interface components {
          *     <td> <pre>read_write</pre>   </td><td> <pre>none</pre>          </td><td> <pre>read_write</pre></td>
          *     </tr>
          *     <tr>
-         *     <td> <pre>read</pre>         </td><td> <pre>read_write</pre>    </td><td> <pre>read_write</pre></td>
+         *     <td> <pre>read</pre>         </td><td> <pre>read_write</pre>    </td><td> <pre>read</pre></td>
          *     </tr>
          *     <tr>
          *     <td> <pre>read</pre>         </td><td> <pre>none</pre>          </td><td> <pre>read</pre></td>
@@ -1448,9 +1453,11 @@ export interface components {
          *     literal character, bracket expression, `?` (single-character
          *     wildcard), `*` (wildcard).
          *
-         *     If multiple path restrictions apply, all matches are applied
-         *     from longest to shortest, with the following rules for
-         *     overriding values:
+         *     If more than one path restriction matches a path, the longest
+         *     matching restriction alone decides the access, whatever any
+         *     shorter restriction says. For example, `{"read_write": ["/data"],
+         *     "read": ["/data/reference"]}` makes `/data/reference` and everything
+         *     under it read-only.
          *
          *     ### Path Restriction Override Precedence
          *     ++++
@@ -1467,7 +1474,7 @@ export interface components {
          *     <td> <pre>read_write</pre>   </td><td> <pre>none</pre>          </td><td> <pre>read_write</pre></td>
          *     </tr>
          *     <tr>
-         *     <td> <pre>read</pre>         </td><td> <pre>read_write</pre>    </td><td> <pre>read_write</pre></td>
+         *     <td> <pre>read</pre>         </td><td> <pre>read_write</pre>    </td><td> <pre>read</pre></td>
          *     </tr>
          *     <tr>
          *     <td> <pre>read</pre>         </td><td> <pre>none</pre>          </td><td> <pre>read</pre></td>
@@ -1486,8 +1493,8 @@ export interface components {
          * SharingPolicy_1_0_0
          * @description Sharing policies for a mapped collection.
          *
-         *     This document type allows endpoint and collection administrators to
-         *     optionally constrain sharing path policies for particular users. The
+         *     This document type allows the endpoint owner, endpoint administrators and collection
+         *     administrators to optionally constrain sharing path policies for particular users. The
          *     **sharing_restrict_paths** property has a similar meaning to that of the
          *     **sharing_restrict_paths** in the collection document; however, it is in
          *     effect only for specific users.
@@ -7894,7 +7901,8 @@ export interface components {
              */
             collection?: string | null;
             /**
-             * @description Role assigned to the principal
+             * @description Role assigned to the principal. The owner role only exists for endpoints and
+             *     cannot be created or deleted. The access_monitor role is currently unused.
              * @enum {string}
              */
             role: "owner" | "administrator" | "access_manager" | "activity_manager" | "activity_monitor" | "access_monitor";
@@ -7986,7 +7994,7 @@ export interface components {
              */
             load_dsi_module?: string | null;
             /** @description Connector-specific storage policies */
-            policies?: components["schemas"]["S3StoragePolicies_1_0_0"] | components["schemas"]["S3StoragePolicies_1_1_0"] | components["schemas"]["S3StoragePolicies_1_2_0"] | components["schemas"]["S3StoragePolicies_1_3_0"] | components["schemas"]["S3StoragePolicies_1_4_0"] | components["schemas"]["AzureBlobStoragePolicies_1_0_0"] | components["schemas"]["AzureBlobStoragePolicies_1_1_0"] | components["schemas"]["BlackPearlStoragePolicies_1_0_0"] | components["schemas"]["BoxStorage_1_0_0"] | components["schemas"]["BoxStorage_1_1_0"] | components["schemas"]["BoxStorage_1_2_0"] | components["schemas"]["CephStoragePolicies_1_0_0"] | components["schemas"]["DropboxStoragePolicies_1_0_0"] | components["schemas"]["GoogleCloudStoragePolicies_1_0_0"] | components["schemas"]["GoogleCloudStoragePolicies_1_1_0"] | components["schemas"]["GoogleDriveStoragePolicies_1_0_0"] | components["schemas"]["GoogleDriveStoragePolicies_1_1_0"] | components["schemas"]["HPSSStoragePolicies_1_0_0"] | components["schemas"]["HPSSStoragePolicies_1_1_0"] | components["schemas"]["IrodsStoragePolicies_1_0_0"] | components["schemas"]["OneDriveStoragePolicies_1_0_0"] | components["schemas"]["OneDriveStoragePolicies_1_1_0"] | components["schemas"]["PosixStoragePolicies_1_0_0"] | components["schemas"]["PosixStagingStoragePolicies_1_0_0"];
+            policies?: components["schemas"]["S3StoragePolicies_1_0_0"] | components["schemas"]["S3StoragePolicies_1_1_0"] | components["schemas"]["S3StoragePolicies_1_2_0"] | components["schemas"]["S3StoragePolicies_1_3_0"] | components["schemas"]["S3StoragePolicies_1_4_0"] | components["schemas"]["AzureBlobStoragePolicies_1_0_0"] | components["schemas"]["AzureBlobStoragePolicies_1_1_0"] | components["schemas"]["BlackPearlStoragePolicies_1_0_0"] | components["schemas"]["BoxStorage_1_0_0"] | components["schemas"]["BoxStorage_1_1_0"] | components["schemas"]["BoxStorage_1_2_0"] | components["schemas"]["CephStoragePolicies_1_0_0"] | components["schemas"]["DropboxStoragePolicies_1_0_0"] | components["schemas"]["GoogleCloudStoragePolicies_1_0_0"] | components["schemas"]["GoogleCloudStoragePolicies_1_1_0"] | components["schemas"]["GoogleDriveStoragePolicies_1_0_0"] | components["schemas"]["GoogleDriveStoragePolicies_1_1_0"] | components["schemas"]["HPSSStoragePolicies_1_0_0"] | components["schemas"]["HPSSStoragePolicies_1_1_0"] | components["schemas"]["HPSSStoragePolicies_1_2_0"] | components["schemas"]["IrodsStoragePolicies_1_0_0"] | components["schemas"]["OneDriveStoragePolicies_1_0_0"] | components["schemas"]["OneDriveStoragePolicies_1_1_0"] | components["schemas"]["PosixStoragePolicies_1_0_0"] | components["schemas"]["PosixStagingStoragePolicies_1_0_0"];
             /**
              * @description Local POSIX user the GridFTP server should run as when accessing
              *     this storage gateway.
@@ -8086,7 +8094,7 @@ export interface components {
              */
             load_dsi_module?: string | null;
             /** @description Connector-specific storage policies */
-            policies?: components["schemas"]["S3StoragePolicies_1_0_0"] | components["schemas"]["S3StoragePolicies_1_1_0"] | components["schemas"]["S3StoragePolicies_1_2_0"] | components["schemas"]["S3StoragePolicies_1_3_0"] | components["schemas"]["S3StoragePolicies_1_4_0"] | components["schemas"]["AzureBlobStoragePolicies_1_0_0"] | components["schemas"]["AzureBlobStoragePolicies_1_1_0"] | components["schemas"]["BlackPearlStoragePolicies_1_0_0"] | components["schemas"]["BoxStorage_1_0_0"] | components["schemas"]["BoxStorage_1_1_0"] | components["schemas"]["BoxStorage_1_2_0"] | components["schemas"]["CephStoragePolicies_1_0_0"] | components["schemas"]["DropboxStoragePolicies_1_0_0"] | components["schemas"]["GoogleCloudStoragePolicies_1_0_0"] | components["schemas"]["GoogleCloudStoragePolicies_1_1_0"] | components["schemas"]["GoogleDriveStoragePolicies_1_0_0"] | components["schemas"]["GoogleDriveStoragePolicies_1_1_0"] | components["schemas"]["HPSSStoragePolicies_1_0_0"] | components["schemas"]["HPSSStoragePolicies_1_1_0"] | components["schemas"]["IrodsStoragePolicies_1_0_0"] | components["schemas"]["OneDriveStoragePolicies_1_0_0"] | components["schemas"]["OneDriveStoragePolicies_1_1_0"] | components["schemas"]["PosixStoragePolicies_1_0_0"] | components["schemas"]["PosixStagingStoragePolicies_1_0_0"];
+            policies?: components["schemas"]["S3StoragePolicies_1_0_0"] | components["schemas"]["S3StoragePolicies_1_1_0"] | components["schemas"]["S3StoragePolicies_1_2_0"] | components["schemas"]["S3StoragePolicies_1_3_0"] | components["schemas"]["S3StoragePolicies_1_4_0"] | components["schemas"]["AzureBlobStoragePolicies_1_0_0"] | components["schemas"]["AzureBlobStoragePolicies_1_1_0"] | components["schemas"]["BlackPearlStoragePolicies_1_0_0"] | components["schemas"]["BoxStorage_1_0_0"] | components["schemas"]["BoxStorage_1_1_0"] | components["schemas"]["BoxStorage_1_2_0"] | components["schemas"]["CephStoragePolicies_1_0_0"] | components["schemas"]["DropboxStoragePolicies_1_0_0"] | components["schemas"]["GoogleCloudStoragePolicies_1_0_0"] | components["schemas"]["GoogleCloudStoragePolicies_1_1_0"] | components["schemas"]["GoogleDriveStoragePolicies_1_0_0"] | components["schemas"]["GoogleDriveStoragePolicies_1_1_0"] | components["schemas"]["HPSSStoragePolicies_1_0_0"] | components["schemas"]["HPSSStoragePolicies_1_1_0"] | components["schemas"]["HPSSStoragePolicies_1_2_0"] | components["schemas"]["IrodsStoragePolicies_1_0_0"] | components["schemas"]["OneDriveStoragePolicies_1_0_0"] | components["schemas"]["OneDriveStoragePolicies_1_1_0"] | components["schemas"]["PosixStoragePolicies_1_0_0"] | components["schemas"]["PosixStagingStoragePolicies_1_0_0"];
             /**
              * @description Local POSIX user the GridFTP server should run as when accessing
              *     this storage gateway.
@@ -8200,7 +8208,7 @@ export interface components {
              */
             load_dsi_module?: string | null;
             /** @description Connector-specific storage policies */
-            policies?: components["schemas"]["S3StoragePolicies_1_0_0"] | components["schemas"]["S3StoragePolicies_1_1_0"] | components["schemas"]["S3StoragePolicies_1_2_0"] | components["schemas"]["S3StoragePolicies_1_3_0"] | components["schemas"]["S3StoragePolicies_1_4_0"] | components["schemas"]["AzureBlobStoragePolicies_1_0_0"] | components["schemas"]["AzureBlobStoragePolicies_1_1_0"] | components["schemas"]["BlackPearlStoragePolicies_1_0_0"] | components["schemas"]["BoxStorage_1_0_0"] | components["schemas"]["BoxStorage_1_1_0"] | components["schemas"]["BoxStorage_1_2_0"] | components["schemas"]["CephStoragePolicies_1_0_0"] | components["schemas"]["DropboxStoragePolicies_1_0_0"] | components["schemas"]["GoogleCloudStoragePolicies_1_0_0"] | components["schemas"]["GoogleCloudStoragePolicies_1_1_0"] | components["schemas"]["GoogleDriveStoragePolicies_1_0_0"] | components["schemas"]["GoogleDriveStoragePolicies_1_1_0"] | components["schemas"]["HPSSStoragePolicies_1_0_0"] | components["schemas"]["HPSSStoragePolicies_1_1_0"] | components["schemas"]["IrodsStoragePolicies_1_0_0"] | components["schemas"]["OneDriveStoragePolicies_1_0_0"] | components["schemas"]["OneDriveStoragePolicies_1_1_0"] | components["schemas"]["PosixStoragePolicies_1_0_0"] | components["schemas"]["PosixStagingStoragePolicies_1_0_0"];
+            policies?: components["schemas"]["S3StoragePolicies_1_0_0"] | components["schemas"]["S3StoragePolicies_1_1_0"] | components["schemas"]["S3StoragePolicies_1_2_0"] | components["schemas"]["S3StoragePolicies_1_3_0"] | components["schemas"]["S3StoragePolicies_1_4_0"] | components["schemas"]["AzureBlobStoragePolicies_1_0_0"] | components["schemas"]["AzureBlobStoragePolicies_1_1_0"] | components["schemas"]["BlackPearlStoragePolicies_1_0_0"] | components["schemas"]["BoxStorage_1_0_0"] | components["schemas"]["BoxStorage_1_1_0"] | components["schemas"]["BoxStorage_1_2_0"] | components["schemas"]["CephStoragePolicies_1_0_0"] | components["schemas"]["DropboxStoragePolicies_1_0_0"] | components["schemas"]["GoogleCloudStoragePolicies_1_0_0"] | components["schemas"]["GoogleCloudStoragePolicies_1_1_0"] | components["schemas"]["GoogleDriveStoragePolicies_1_0_0"] | components["schemas"]["GoogleDriveStoragePolicies_1_1_0"] | components["schemas"]["HPSSStoragePolicies_1_0_0"] | components["schemas"]["HPSSStoragePolicies_1_1_0"] | components["schemas"]["HPSSStoragePolicies_1_2_0"] | components["schemas"]["IrodsStoragePolicies_1_0_0"] | components["schemas"]["OneDriveStoragePolicies_1_0_0"] | components["schemas"]["OneDriveStoragePolicies_1_1_0"] | components["schemas"]["PosixStoragePolicies_1_0_0"] | components["schemas"]["PosixStagingStoragePolicies_1_0_0"];
             /**
              * @description Local POSIX user the GridFTP server should run as when accessing
              *     this storage gateway.
@@ -8349,7 +8357,7 @@ export interface components {
              */
             network_use?: "normal" | "minimal" | "aggressive" | "custom" | null;
             /** @description Connector-specific storage policies */
-            policies?: components["schemas"]["S3StoragePolicies_1_0_0"] | components["schemas"]["S3StoragePolicies_1_1_0"] | components["schemas"]["S3StoragePolicies_1_2_0"] | components["schemas"]["S3StoragePolicies_1_3_0"] | components["schemas"]["S3StoragePolicies_1_4_0"] | components["schemas"]["AzureBlobStoragePolicies_1_0_0"] | components["schemas"]["AzureBlobStoragePolicies_1_1_0"] | components["schemas"]["BlackPearlStoragePolicies_1_0_0"] | components["schemas"]["BoxStorage_1_0_0"] | components["schemas"]["BoxStorage_1_1_0"] | components["schemas"]["BoxStorage_1_2_0"] | components["schemas"]["CephStoragePolicies_1_0_0"] | components["schemas"]["DropboxStoragePolicies_1_0_0"] | components["schemas"]["GoogleCloudStoragePolicies_1_0_0"] | components["schemas"]["GoogleCloudStoragePolicies_1_1_0"] | components["schemas"]["GoogleDriveStoragePolicies_1_0_0"] | components["schemas"]["GoogleDriveStoragePolicies_1_1_0"] | components["schemas"]["HPSSStoragePolicies_1_0_0"] | components["schemas"]["HPSSStoragePolicies_1_1_0"] | components["schemas"]["IrodsStoragePolicies_1_0_0"] | components["schemas"]["OneDriveStoragePolicies_1_0_0"] | components["schemas"]["OneDriveStoragePolicies_1_1_0"] | components["schemas"]["PosixStoragePolicies_1_0_0"] | components["schemas"]["PosixStagingStoragePolicies_1_0_0"];
+            policies?: components["schemas"]["S3StoragePolicies_1_0_0"] | components["schemas"]["S3StoragePolicies_1_1_0"] | components["schemas"]["S3StoragePolicies_1_2_0"] | components["schemas"]["S3StoragePolicies_1_3_0"] | components["schemas"]["S3StoragePolicies_1_4_0"] | components["schemas"]["AzureBlobStoragePolicies_1_0_0"] | components["schemas"]["AzureBlobStoragePolicies_1_1_0"] | components["schemas"]["BlackPearlStoragePolicies_1_0_0"] | components["schemas"]["BoxStorage_1_0_0"] | components["schemas"]["BoxStorage_1_1_0"] | components["schemas"]["BoxStorage_1_2_0"] | components["schemas"]["CephStoragePolicies_1_0_0"] | components["schemas"]["DropboxStoragePolicies_1_0_0"] | components["schemas"]["GoogleCloudStoragePolicies_1_0_0"] | components["schemas"]["GoogleCloudStoragePolicies_1_1_0"] | components["schemas"]["GoogleDriveStoragePolicies_1_0_0"] | components["schemas"]["GoogleDriveStoragePolicies_1_1_0"] | components["schemas"]["HPSSStoragePolicies_1_0_0"] | components["schemas"]["HPSSStoragePolicies_1_1_0"] | components["schemas"]["HPSSStoragePolicies_1_2_0"] | components["schemas"]["IrodsStoragePolicies_1_0_0"] | components["schemas"]["OneDriveStoragePolicies_1_0_0"] | components["schemas"]["OneDriveStoragePolicies_1_1_0"] | components["schemas"]["PosixStoragePolicies_1_0_0"] | components["schemas"]["PosixStagingStoragePolicies_1_0_0"];
             /**
              * @description Admin-specified value when the **network_use** property's value is
              *     `custom`; otherwise the preset value for the specified **network_use**.
@@ -8680,8 +8688,13 @@ export interface components {
              */
             DATA_TYPE: "s3_storage_policies#1.0.0";
             /**
-             * @description List of buckets not owned by the collection owner that will be shown
-             *     in the root of collections created at the base of this storage gateway.
+             * @description Buckets to show in the root of this storage gateway's collections. When set,
+             *     only these buckets are listed and accessible. This is the only way to list
+             *     public buckets, and the only way to list any buckets for anonymous access
+             *
+             *     When not set, the root lists the buckets owned by the user's S3 key, and any
+             *     bucket the user's key (or, for anonymous access, the public) can access
+             *     may be accessed by path even if not shown in collection roots.
              */
             s3_buckets?: string[];
             /**
@@ -8690,8 +8703,9 @@ export interface components {
              */
             s3_endpoint?: string;
             /**
-             * @description Flag indicating if a Globus User must register a user credential in
-             *     order to create a guest collection on this storage gateway.
+             * @description Flag indicating if each Globus user must register an S3 user credential
+             *     (access key id and secret key) before accessing data on this storage gateway's
+             *     collections.
              */
             s3_user_credential_required?: boolean;
         };
@@ -8709,8 +8723,13 @@ export interface components {
              */
             DATA_TYPE: "s3_storage_policies#1.1.0";
             /**
-             * @description List of buckets not owned by the collection owner that will be shown
-             *     in the root of collections created at the base of this storage gateway.
+             * @description Buckets to show in the root of this storage gateway's collections. When set,
+             *     only these buckets are listed and accessible. This is the only way to list
+             *     public buckets, and the only way to list any buckets for anonymous access
+             *
+             *     When not set, the root lists the buckets owned by the user's S3 key, and any
+             *     bucket the user's key (or, for anonymous access, the public) can access
+             *     may be accessed by path even if not shown in collection roots.
              */
             s3_buckets?: string[];
             /**
@@ -8726,8 +8745,9 @@ export interface components {
              */
             s3_requester_pays?: boolean;
             /**
-             * @description Flag indicating if a Globus User must register a user credential in
-             *     order to create a guest collection on this storage gateway.
+             * @description Flag indicating if each Globus user must register an S3 user credential
+             *     (access key id and secret key) before accessing data on this storage gateway's
+             *     collections.
              */
             s3_user_credential_required?: boolean;
         };
@@ -8752,8 +8772,13 @@ export interface components {
              */
             s3_allow_multi_keys?: boolean;
             /**
-             * @description List of buckets not owned by the collection owner that will be shown
-             *     in the root of collections created at the base of this storage gateway.
+             * @description Buckets to show in the root of this storage gateway's collections. When set,
+             *     only these buckets are listed and accessible. This is the only way to list
+             *     public buckets, and the only way to list any buckets for anonymous access
+             *
+             *     When not set, the root lists the buckets owned by the user's S3 key, and any
+             *     bucket the user's key (or, for anonymous access, the public) can access
+             *     may be accessed by path even if not shown in collection roots.
              */
             s3_buckets?: string[];
             /**
@@ -8769,8 +8794,9 @@ export interface components {
              */
             s3_requester_pays?: boolean;
             /**
-             * @description Flag indicating if a Globus User must register a user credential in
-             *     order to create a guest collection on this storage gateway.
+             * @description Flag indicating if each Globus user must register an S3 user credential
+             *     (access key id and secret key) before accessing data on this storage gateway's
+             *     collections.
              */
             s3_user_credential_required?: boolean;
         };
@@ -8797,8 +8823,13 @@ export interface components {
              */
             s3_allow_multi_keys?: boolean;
             /**
-             * @description List of buckets not owned by the collection owner that will be shown
-             *     in the root of collections created at the base of this storage gateway.
+             * @description Buckets to show in the root of this storage gateway's collections. When set,
+             *     only these buckets are listed and accessible. This is the only way to list
+             *     public buckets, and the only way to list any buckets for anonymous access
+             *
+             *     When not set, the root lists the buckets owned by the user's S3 key, and any
+             *     bucket the user's key (or, for anonymous access, the public) can access
+             *     may be accessed by path even if not shown in collection roots.
              */
             s3_buckets?: string[];
             /**
@@ -8824,8 +8855,9 @@ export interface components {
              */
             s3_storage_class?: string;
             /**
-             * @description Flag indicating if a Globus User must register a user credential in
-             *     order to create a guest collection on this storage gateway.
+             * @description Flag indicating if each Globus user must register an S3 user credential
+             *     (access key id and secret key) before accessing data on this storage gateway's
+             *     collections.
              */
             s3_user_credential_required?: boolean;
         };
@@ -8854,8 +8886,13 @@ export interface components {
              */
             s3_allow_multi_keys?: boolean;
             /**
-             * @description List of buckets not owned by the collection owner that will be shown
-             *     in the root of collections created at the base of this storage gateway.
+             * @description Buckets to show in the root of this storage gateway's collections. When set,
+             *     only these buckets are listed and accessible. This is the only way to list
+             *     public buckets, and the only way to list any buckets for anonymous access
+             *
+             *     When not set, the root lists the buckets owned by the user's S3 key, and any
+             *     bucket the user's key (or, for anonymous access, the public) can access
+             *     may be accessed by path even if not shown in collection roots.
              */
             s3_buckets?: string[];
             /**
@@ -8887,8 +8924,9 @@ export interface components {
              */
             s3_token_required?: boolean;
             /**
-             * @description Flag indicating if a Globus User must register a user credential in
-             *     order to create a guest collection on this storage gateway.
+             * @description Flag indicating if each Globus user must register an S3 user credential
+             *     (access key id and secret key) before accessing data on this storage gateway's
+             *     collections.
              */
             s3_user_credential_required?: boolean;
         };
@@ -9896,7 +9934,12 @@ export interface components {
              */
             uda_checksum: boolean;
         };
-        /** HPSSStoragePolicies_1_1_0 */
+        /**
+         * HPSSStoragePolicies_1_1_0
+         * @description Connector-specific storage gateway policies for the HPSS connector
+         *
+         *     Version 1.1.0 adds support for the login_name property
+         */
         HPSSStoragePolicies_1_1_0: {
             /**
              * @description Type of this document
@@ -9922,6 +9965,50 @@ export interface components {
              *     use to authenticate to HPSS. This user must have the ability to switch
              *     to another HPSS user. Defaults to 'hpssftp' which is also handled special
              *     by HPSS with regards to the gate keeper.
+             */
+            login_name?: string;
+            /**
+             * @description Flag that indicates if checksums should be stored within UDAs so that
+             *     sync-by-checksum transfers can verify the file without staging the file
+             *     from tape.
+             */
+            uda_checksum: boolean;
+        };
+        /**
+         * HPSSStoragePolicies_1_2_0
+         * @description Connector-specific storage gateway policies for the HPSS connector
+         *
+         *     Version 1.1.0 adds support for the login_name property
+         *
+         *     Version 1.2.0 makes the login_name property private and requires it to
+         *     contain a non-whitespace character
+         */
+        HPSSStoragePolicies_1_2_0: {
+            /**
+             * @description Type of this document
+             * @default hpss_storage_policies#1.2.0
+             * @enum {string}
+             */
+            DATA_TYPE: "hpss_storage_policies#1.2.0";
+            /**
+             * @description The type of authentication the connector will perform when logging
+             *     into HPSS
+             * @enum {string}
+             */
+            authentication_mech: "krb5" | "unix";
+            /**
+             * @description Authenticator used with authentication mech to perform authentication
+             *     to HPSS. Format is: "<auth_type>:<auth_file>" where <auth_type>
+             *     is one of "auth_keytab" or "auth_keyfile".
+             * @example auth_keytab:/var/hpss/etc/gridftp.keytab
+             */
+            authenticator: string;
+            /**
+             * @description Name of the HPSS user in the keytab file that the GridFTP server will
+             *     use to authenticate to HPSS. This user must have the ability to switch
+             *     to another HPSS user. Defaults to 'hpssftp' which is also handled special
+             *     by HPSS with regards to the gate keeper. Must contain at least one
+             *     non-whitespace character.
              */
             login_name?: string;
             /**
@@ -10302,8 +10389,8 @@ export interface components {
          * SharingPolicy
          * @description Sharing policies for a mapped collection.
          *
-         *     This document type allows endpoint and collection administrators to
-         *     optionally constrain sharing path policies for particular users. The
+         *     This document type allows the endpoint owner, endpoint administrators and collection
+         *     administrators to optionally constrain sharing path policies for particular users. The
          *     **sharing_restrict_paths** property has a similar meaning to that of the
          *     **sharing_restrict_paths** in the collection document; however, it is in
          *     effect only for specific users.
@@ -10743,8 +10830,16 @@ export interface components {
          * @description Connector-specific user credential policies for the Google Drive connector
          */
         GoogleDriveUserCredentialPolicies: components["schemas"]["GoogleDriveUserCredentialPolicies_1_0_0"];
-        /** HPSSStoragePolicies */
-        HPSSStoragePolicies: components["schemas"]["HPSSStoragePolicies_1_0_0"] | components["schemas"]["HPSSStoragePolicies_1_1_0"];
+        /**
+         * HPSSStoragePolicies
+         * @description Connector-specific storage gateway policies for the HPSS connector
+         *
+         *     Version 1.1.0 adds support for the login_name property
+         *
+         *     Version 1.2.0 makes the login_name property private and requires it to
+         *     contain a non-whitespace character
+         */
+        HPSSStoragePolicies: components["schemas"]["HPSSStoragePolicies_1_0_0"] | components["schemas"]["HPSSStoragePolicies_1_1_0"] | components["schemas"]["HPSSStoragePolicies_1_2_0"];
         /**
          * HPSSCollectionPolicies
          * @description Connector-specific collection policies for the HPSS connector
