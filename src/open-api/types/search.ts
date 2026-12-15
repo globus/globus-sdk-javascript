@@ -2891,10 +2891,12 @@ export interface components {
         InsightsScanStartEvent: {
             /** @enum {string} */
             scan_type: "full" | "discovery";
-            scope: string;
+            scope?: string;
         };
         InsightsScanStartResponse: {
             scan_id: string;
+            /** @description The scope of the scan. If not provided in the request, this is the root of the catalog's collection or '/'. */
+            scope: string;
         };
         InsightsScanStopEvent: {
             /** @enum {string} */
