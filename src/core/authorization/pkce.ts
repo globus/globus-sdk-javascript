@@ -39,8 +39,10 @@ export function generateCodeVerifier() {
 }
 
 /**
- * Create a Code Challenge from a provided Code Verifier (assumes S256 `code_challenge_method`).
+ * Create a Code Challenge from a provided Code Verifier using the `S256` method.
+ * Globus Auth requires `S256`; the `plain` method is intentionally unsupported.
  * @see https://www.rfc-editor.org/rfc/rfc7636#section-4.2
+ * @see https://docs.globus.org/api/auth/developer-guide/#pkce
  */
 export async function generateCodeChallenge(verifier: string) {
   const hashed = await sha256(verifier);
@@ -77,7 +79,11 @@ export type AuthorizationRequestParameters = {
   scope: string;
   state: string;
   code_challenge: string;
-  code_challenge_method: 'S256' | 'plain';
+  /**
+   * Globus Auth requires `S256`.
+   * @see https://docs.globus.org/api/auth/developer-guide/#pkce
+   */
+  code_challenge_method: 'S256';
 };
 
 /**
