@@ -49,6 +49,11 @@ export const CONNECTORS: Record<string, Connector> = {
     VALUE: 'daos',
     DISPLAY_NAME: 'DAOS',
   },
+  GFARM: {
+    ID: '2aba8e4c-38ae-4658-a090-6278bba95a29',
+    VALUE: 'gfarm',
+    DISPLAY_NAME: 'Gfarm',
+  },
   HPSS: {
     ID: 'fb656a17-0f69-4e59-95ff-d0a62ca7bdf5',
     VALUE: 'hpss',
