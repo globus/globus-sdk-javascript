@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.7.0](https://github.com/globus/globus-sdk-javascript/compare/v6.6.0...v6.7.0) (2026-12-18)
+
+
+### Features
+
+* **Authorization:** support native applications (Node.js) with `AuthorizationManager` ([#962](https://github.com/globus/globus-sdk-javascript/issues/962)) ([c5cc5aa](https://github.com/globus/globus-sdk-javascript/commit/c5cc5aa4cbace2b671f91833f131b913644bcf89))
+* **GCS:** adds Gfarm as a recognized connector ([#991](https://github.com/globus/globus-sdk-javascript/issues/991)) ([3b17d91](https://github.com/globus/globus-sdk-javascript/commit/3b17d913345765bb70e52701ee9e957e736bbd54))
+
+
+### Bug Fixes
+
+* **Authorization:** Restrict PKCE `code_challenge_method` to `S256` ([#995](https://github.com/globus/globus-sdk-javascript/issues/995)) ([0a96fec](https://github.com/globus/globus-sdk-javascript/commit/0a96fec98e0f4a1efc65259d5b6793c8b54a718f))
+
 ## [6.6.0](https://github.com/globus/globus-sdk-javascript/compare/v6.5.0...v6.6.0) (2026-11-24)
 
 
