@@ -99,7 +99,7 @@
   },
   "license": "Apache-2.0",
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@tsconfig/recommended": "1.0.14",
     "@types/jest": "30.0.0",
     "@types/node": "22.20.8",
