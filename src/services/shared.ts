@@ -39,7 +39,7 @@ export type ServiceRequestDSL = {
   /**
    * A specific scope that is required for the request. If a scope is provided,
    * the `serviceRequest` function will attempt to get a token for the request
-   * based on the the `service` => `resource_server` mapping.
+   * based on the `service` => `resource_server` mapping.
    * @deprecated Define using `resource_server` instead.
    */
   scope?: string;
@@ -259,7 +259,7 @@ export async function serviceRequest(
   try {
     hasAuthorizationRequirements = isAuthorizationRequirementsError(
       /**
-       * It is important to clone the response before calling `json` avoid
+       * It is important to clone the response before calling `json` to avoid
        * `body used already for [...]` errors when the initial response is
        * returned.
        */
@@ -269,7 +269,7 @@ export async function serviceRequest(
     hasAuthorizationRequirements = false;
   }
   /**
-   * We only attempt to refresh the original token supplied with teh request, if the
+   * We only attempt to refresh the original token supplied with the request, if the
    * response status is 401 and the response does not contain any authorization requirements.
    */
   const shouldAttemptTokenRefresh =
