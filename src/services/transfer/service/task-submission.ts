@@ -21,7 +21,7 @@ interface TaskSubmissionResult {
   /**
    * @see https://docs.globus.org/api/transfer/task_submit/#result_codes
    */
-  code: 'Accpeted' | 'Duplicate';
+  code: 'Accepted' | 'Duplicate';
   message: string;
   request_id: string;
   submission_id: string;
