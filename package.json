@@ -115,7 +115,7 @@
     "openapi-typescript": "7.13.0",
     "prettier": "3.10.3",
     "serve": "14.2.8",
-    "ts-jest": "29.4.15",
+    "ts-jest": "29.4.16",
     "ts-node": "10.9.2",
     "tslib": "2.9.1",
     "typedoc": "0.28.20",
